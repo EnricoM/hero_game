@@ -136,6 +136,26 @@ describe('autopilot playthrough', () => {
       console.log(`L${n + 1} ${def.name}: ${r.reason} frames=${r.frames} power=${r.power.toFixed(0)} dynamite=${r.dynamiteUsed}`);
       expect(r.reason).toBe('ok');
       expect(r.dynamiteUsed).toBeLessThanOrEqual(START_DYNAMITE);
+      expect(r.power).toBeGreaterThan(200);
+    });
+  }
+
+  // Levels with two routes must be completable whichever way the player goes: seal the cheaper one.
+  const sealed = (def: LevelDef, x: number, y: number, w: number, h: number): LevelDef => ({
+    ...def,
+    rows: def.rows.map((row, ty) => (ty >= y && ty < y + h ? row.slice(0, x) + '#'.repeat(w) + row.slice(x + w) : row)),
+  });
+  const find = (name: string) => LEVEL_DEFS.find((d) => d.name === name)!;
+  const alternatives: Array<[string, LevelDef]> = [
+    ['CLOCKWORK CRYPT through the plugs of floor A', sealed(find('CLOCKWORK CRYPT'), 64, 14, 6, 10)],
+    ['TWIN FORGES through the flooded lower forge', sealed(find('TWIN FORGES'), 14, 15, 6, 7)],
+  ];
+  for (const [label, def] of alternatives) {
+    it(`${label} can also be flown to the miner`, () => {
+      const r = autopilot(def);
+      console.log(`ALT ${label}: ${r.reason} frames=${r.frames} power=${r.power.toFixed(0)} dynamite=${r.dynamiteUsed}`);
+      expect(r.reason).toBe('ok');
+      expect(r.dynamiteUsed).toBeLessThanOrEqual(START_DYNAMITE);
       expect(r.power).toBeGreaterThan(100);
     });
   }

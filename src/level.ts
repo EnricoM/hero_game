@@ -34,6 +34,9 @@ const SPAWN_CHARS: Record<string, SpawnKind> = {
 };
 
 export class Level {
+  private static nextId = 1;
+  /** Unique per instance: renderer caches are keyed on it so a rebuilt level never shows stale tiles. */
+  readonly id = Level.nextId++;
   readonly name: string;
   readonly theme: number;
   readonly drain: number;

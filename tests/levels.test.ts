@@ -4,8 +4,9 @@ import { Level } from '../src/level';
 import { validateLevel } from '../src/validate';
 
 describe('level data', () => {
-  it('ships eight levels', () => {
-    expect(LEVEL_DEFS).toHaveLength(8);
+  it('ships twenty levels with distinct names', () => {
+    expect(LEVEL_DEFS).toHaveLength(20);
+    expect(new Set(LEVEL_DEFS.map((d) => d.name)).size).toBe(20);
   });
 
   for (const def of LEVEL_DEFS) {

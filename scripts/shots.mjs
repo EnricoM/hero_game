@@ -26,7 +26,7 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH
 const page = await browser.newPage();
 await page.setViewport({ width: 512, height: 384 });
 
-for (let level = 1; level <= 8; level++) {
+for (let level = Number(process.env.FROM ?? 1); level <= Number(process.env.TO ?? 20); level++) {
   await page.goto(`http://localhost:${port}/hero_game/?nosound&level=${level}`, { waitUntil: 'networkidle0' });
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__gloomshaft.game.mode === 'intro');

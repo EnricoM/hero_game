@@ -33,7 +33,19 @@ Touch devices get on-screen buttons.
 - **Power**: the meter drains constantly (faster while the propeller runs or when you are in water). Run dry and you lose a life.
 - **Hazards**: lava kills on touch; lanterns plunge the screen into darkness until you move on; water drains power and slows you, but rafts will ferry you across.
 - **Scoring**: kills 50-100, rescue 1000, plus leftover power and 50 per unused dynamite stick. An extra life every 20,000 points.
-- 8 levels with growing difficulty. Finish them all and the mine starts over, tougher.
+- **20 mines** with growing difficulty (the intro card reads `MINE n OF 20`). Rescue the last miner for a 5000-point clear bonus, then the mine starts over, tougher: faster power drain and levels numbered 21 and up.
+
+### The 20 mines
+
+| | | | |
+| --- | --- | --- | --- |
+| 1 First Descent | 6 Magma Veins | 11 Sunken Vault | 16 Updraft |
+| 2 Bat Cavern | 7 Crystal Maze | 12 Catacombs | 17 Clockwork Crypt |
+| 3 Dark Gallery | 8 The Deep | 13 Lava River | 18 Ember Shaft |
+| 4 Flooded Workings | 9 Worm Warren | 14 Bat Belfry | 19 Twin Forges |
+| 5 Spider Hollow | 10 Cinder Well | 15 Tidal Tunnels | 20 The Heart |
+
+Some mines offer a choice of routes: Clockwork Crypt has a short way through two plugs or a long plug-free detour, and Twin Forges has a lava-floored upper forge or a flooded lower forge with two plugs.
 
 ## Development
 
@@ -42,21 +54,21 @@ npm install
 npm run dev        # local dev server
 npm test           # unit tests, level validation and the autopilot playthrough
 npm run build      # type-check + production build into dist/
-npm run smoke      # headless Chrome smoke test (needs a prior build and Chrome)
+npm run smoke      # headless Chrome smoke test, incl. ?level=9 and the finale (needs a prior build and Chrome)
 ```
 
-`CHROME_PATH` overrides the Chrome binary used by `npm run smoke`. `?level=N` in the URL starts a new game at level N, and `?nosound` disables audio.
+`CHROME_PATH` overrides the Chrome binary used by `npm run smoke`, and `SMOKE_URL=https://enricom.github.io/hero_game/ npm run smoke` checks a deployed copy instead. `?level=N` in the URL starts a new game at level N (for example [`?level=9`](https://enricom.github.io/hero_game/?level=9)), and `?nosound` disables audio.
 
 ### Project layout
 
 | Path | Purpose |
 | --- | --- |
 | `src/world.ts` | Pure simulation: hero physics, laser, dynamite, enemies, hazards (no DOM) |
-| `src/level.ts`, `src/levels/` | Tile map model and the eight hand-built levels |
+| `src/level.ts`, `src/levels/` | Tile map model and the twenty hand-built levels (`index.ts` holds 1-8, `deeper.ts` 9-20) |
 | `src/validate.ts` | Route planner / validator (every level must be winnable without touching lava) |
 | `src/render.ts`, `src/sprites.ts`, `src/spritedata.ts`, `src/font.ts` | Canvas renderer, pixel art and bitmap font |
 | `src/audio.ts` | Web Audio chiptune sound effects |
-| `src/game.ts`, `src/main.ts`, `src/input.ts` | Game states (title, play, tally...), loop and input |
+| `src/game.ts`, `src/main.ts`, `src/input.ts` | Game states (title, play, tally, victory...), loop and input |
 | `tests/` | Vitest suites, including an autopilot that flies every level |
 
 Pushing to `main` runs the tests and deploys to GitHub Pages (`.github/workflows/pages.yml`).

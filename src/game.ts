@@ -7,13 +7,14 @@ import type { HudState, Renderer } from './render';
 import type { Sound } from './audio';
 import { NO_CONTROLS, World } from './world';
 
-export type Mode = 'title' | 'intro' | 'play' | 'paused' | 'tally' | 'gameover';
+export type Mode = 'title' | 'intro' | 'play' | 'paused' | 'tally' | 'victory' | 'gameover';
 
 const INTRO_FRAMES = 110;
 const DEATH_FRAMES = 110;
 const RESCUE_FRAMES = 90;
 const RESCUE_POINTS = 1000;
 const DYNAMITE_POINTS = 50;
+const VICTORY_POINTS = 5000;
 const HI_KEY = 'gloomshaft.hi';
 
 interface Tally {
@@ -131,6 +132,11 @@ export class Game {
         this.updateTally(menu.start);
         break;
 
+      case 'victory':
+        this.introTimer++;
+        if (menu.start && this.introTimer > 90) this.nextLevel();
+        break;
+
       case 'gameover':
         this.introTimer++;
         if (menu.start && this.introTimer > 60) {
@@ -206,9 +212,21 @@ export class Game {
         }
         break;
       case 'done':
-        if (t.timer > 70 || (skip && t.timer > 10)) this.nextLevel();
+        if (t.timer > 70 || (skip && t.timer > 10)) {
+          if (this.levelIndex === LEVEL_DEFS.length - 1) this.beginVictory();
+          else this.nextLevel();
+        }
         break;
     }
+  }
+
+  /** The last mine is cleared: award the bonus, then the harder replay loop starts from the victory screen. */
+  private beginVictory(): void {
+    this.mode = 'victory';
+    this.introTimer = 0;
+    this.addScore(VICTORY_POINTS);
+    this.sound.setRotor(false);
+    this.sound.play('victory');
   }
 
   private nextLevel(): void {
@@ -254,6 +272,9 @@ export class Game {
       case 'tally':
         this.drawTally(r);
         break;
+      case 'victory':
+        this.drawVictory(r);
+        break;
       case 'gameover':
         this.drawGameOver(r);
         break;
@@ -286,6 +307,7 @@ export class Game {
 
     r.shadowText('GLOOMSHAFT', 18, C.lightYellow, C.red, 3);
     r.textCenter('A MINE RESCUE ARCADE GAME', 46, C.cyan);
+    r.textCenter(`${LEVEL_DEFS.length} MINES TO CLEAR`, 58, C.lightRed);
 
     const bob = Math.sin(this.frame * 0.06) * 4;
     r.rect(58, 88 + bob, 0, 0, C.black);
@@ -306,8 +328,9 @@ export class Game {
     r.clear();
     const n = this.levelIndex + 1 + this.loops * LEVEL_DEFS.length;
     r.shadowText(`LEVEL ${n}`, 54, C.lightYellow, C.red, 3);
-    r.shadowText(this.world.level.name, 86, C.white, C.blue, 1);
-    r.textCenter('RESCUE THE TRAPPED MINER', 108, C.cyan);
+    r.shadowText(this.world.level.name, 82, C.white, C.blue, 1);
+    r.textCenter(`MINE ${this.levelIndex + 1} OF ${LEVEL_DEFS.length}`, 97, C.lightYellow);
+    r.textCenter('RESCUE THE TRAPPED MINER', 110, C.cyan);
     r.textCenter(`POWER ${Math.round(MAX_POWER / 10)}%   DYNAMITE ${START_DYNAMITE}`, 124, C.gray);
     if (this.loops > 0) r.textCenter(`LOOP ${this.loops + 1}: THE MINE FIGHTS BACK`, 138, C.lightRed);
     for (let i = 0; i < Math.min(5, this.lives); i++) r.sprite('lifeIcon', W / 2 - 20 + i * 8, 154);
@@ -342,6 +365,26 @@ export class Game {
     r.textCenter(`SCORE ${String(this.score).padStart(6, '0')}`, 134, C.white);
     if (t.phase === 'done' && this.blink(30)) r.textCenter('NEXT LEVEL...', 148, C.cyan);
     r.drawHud(this.hud());
+  }
+
+  private drawVictory(r: Renderer): void {
+    r.clear();
+    const t = this.introTimer;
+    // Sparks drifting up out of the shaft.
+    for (let i = 0; i < 28; i++) {
+      const x = (i * 37 + 11) % W;
+      const y = H - ((t * (1 + (i % 3)) * 0.6 + i * 23) % H);
+      r.rect(x, y, 1, 1, [C.lightYellow, C.lightRed, C.white][i % 3]!);
+    }
+    r.shadowText('ALL MINES CLEARED!', 22, C.lightYellow, C.red, 2);
+    r.textCenter(`ALL ${LEVEL_DEFS.length} MINERS ARE SAFE`, 52, C.lightGreen);
+    r.sprite('heroStand', 100, 70);
+    r.sprite((this.frame >> 4) & 1 ? 'minerA' : 'minerB', 138, 72);
+    r.text('YOU DID IT!', 104, 96, this.blink(40) ? C.white : C.lightYellow);
+    r.textCenter(`CLEAR BONUS ${VICTORY_POINTS}`, 116, C.cyan);
+    r.textCenter(`SCORE ${String(this.score).padStart(6, '0')}`, 130, C.white);
+    r.textCenter(`HI-SCORE ${String(this.hi).padStart(6, '0')}`, 142, C.lightYellow);
+    if (t > 90 && this.blink(50)) r.textCenter('ENTER: THE MINE FIGHTS BACK', 162, C.lightRed);
   }
 
   private drawGameOver(r: Renderer): void {

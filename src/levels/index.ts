@@ -1,4 +1,6 @@
 import { LevelBuilder, type LevelDef } from '../level';
+import { deeperLevels } from './deeper';
+import { def } from './shared';
 
 /*
  * All levels are carved out of solid rock with the builder: coordinates are global tiles
@@ -7,10 +9,6 @@ import { LevelBuilder, type LevelDef } from '../level';
  * Legend for put(): S hero start, M trapped miner, s spider (thread anchor), b bat, o moth,
  * t worm, l lantern, r raft (the tile just above the water surface).
  */
-
-function def(name: string, theme: number, drain: number, b: LevelBuilder): LevelDef {
-  return { name, theme, drain, rows: b.rows() };
-}
 
 /** 1 - a gentle introduction: worm, spider, lava pit and a single dynamite plug. */
 function firstDescent(): LevelDef {
@@ -223,4 +221,5 @@ export const LEVEL_DEFS: LevelDef[] = [
   magmaVeins(),
   crystalMaze(),
   theDeep(),
+  ...deeperLevels,
 ];

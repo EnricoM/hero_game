@@ -155,6 +155,11 @@ export class Sound {
       case 'pause':
         this.tone(660, 440, 0.08, 'square', 0.1);
         break;
+      case 'victory':
+        this.arpeggio([392, 494, 587, 784, 587, 784, 988, 1175, 988, 1175, 1568], 0.11, 'square', 0.12);
+        this.arpeggio([196, 196, 247, 247, 294, 294, 392, 392, 494, 494, 392], 0.11, 'triangle', 0.22);
+        this.arpeggio([784, 988, 1175, 1568, 1976], 0.09, 'square', 0.07);
+        break;
       default:
         break;
     }

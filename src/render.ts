@@ -146,7 +146,7 @@ export class Renderer {
   }
 
   private staticLayer(level: Level, sx: number, sy: number): HTMLCanvasElement {
-    const key = `${level.name}:${sx}:${sy}`;
+    const key = `${level.id}:${sx}:${sy}`;
     const rev = level.screenRevision[level.screenIndex(sx, sy)]!;
     const cached = this.screenCache.get(key);
     if (cached && cached.rev === rev) return cached.canvas;

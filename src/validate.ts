@@ -8,6 +8,8 @@ export interface ValidationReport {
 
 export type Window = readonly [number, number];
 
+const ENEMY_KINDS = new Set(['spider', 'bat', 'moth', 'worm']);
+
 const DIRS: ReadonlyArray<readonly [number, number]> = [
   [1, 0],
   [-1, 0],
@@ -18,7 +20,7 @@ const DIRS: ReadonlyArray<readonly [number, number]> = [
 interface WindowInfo {
   walls: number;
   water: number;
-  /** Lava within one tile of the window. */
+  /** Lava within one tile of the window (two above it: the hero overshoots upward when climbing). */
   nearLava: boolean;
 }
 
@@ -42,7 +44,7 @@ function windowInfo(level: Level, tx: number, ty: number): WindowInfo | null {
     }
   }
   let nearLava = false;
-  for (let j = ty - 1; j <= ty + 2 && !nearLava; j++) {
+  for (let j = ty - 2; j <= ty + 2 && !nearLava; j++) {
     for (let i = tx - 1; i <= tx + 2; i++) {
       if (level.tileAt(i, j) === T_LAVA) {
         nearLava = true;
@@ -176,8 +178,18 @@ export function validateLevel(level: Level): ValidationReport {
   for (const s of level.spawns) {
     const t = level.tileAt(s.tx, s.ty);
     if (t === T_LAVA) errors.push(`${s.kind} at ${s.tx},${s.ty} sits in lava`);
+    if (level.isSolid(s.tx, s.ty)) errors.push(`${s.kind} at ${s.tx},${s.ty} is buried in rock`);
     if (s.kind === 'raft' && level.tileAt(s.tx + 1, s.ty + 1) !== T_WATER) errors.push(`raft at ${s.tx},${s.ty} has no water below`);
     if (s.kind === 'worm' && !level.isSolid(s.tx, s.ty + 1)) errors.push(`worm at ${s.tx},${s.ty} floats`);
+    if (s.kind === 'spider') {
+      for (let k = 1; k <= 3; k++) {
+        if (level.isSolid(s.tx, s.ty + k)) errors.push(`spider at ${s.tx},${s.ty} has no room to hang`);
+      }
+    }
+    if (ENEMY_KINDS.has(s.kind)) {
+      if (Math.hypot(s.tx - start.tx, s.ty - start.ty) < 6) errors.push(`${s.kind} at ${s.tx},${s.ty} is too close to the start`);
+      if (Math.hypot(s.tx - miner.tx, s.ty - miner.ty) < 3) errors.push(`${s.kind} at ${s.tx},${s.ty} is too close to the miner`);
+    }
   }
 
   // A huge wall penalty makes the planner cross as few wall windows as possible.
